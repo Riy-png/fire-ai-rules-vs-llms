@@ -1,46 +1,15 @@
-﻿# fire-ai-rules-vs-llms
-# Project A — Income-Tax Engine: Rules vs. LLMs vs. Hybrid
+# Fire AI Take-Home: Rules vs. LLMs
 
-## 1. Benchmark Comparison (FY 2024-25 & FY 2025-26)
+A measurement-backed comparison of deterministic rules, statistical checks, and LLMs across two systems:
+- **Project A:** Indian Income-Tax Engine (FY 2024–25 & FY 2025–26)
+- **Project B:** NYC 311 (2023) Data-Quality Pipeline (12 corruption types)
 
-### FY 2024-25 (Finance Act 2024)
-| Implementation | Rupee-Exact Accuracy | 10x Deterministic? | Avg Latency | Cost / 1,000 req | Auditability |
-| :--- | :--- | :--- | :--- | :--- | :--- |
-| Hand-coded rules | 200/200 (100.0%) | Yes (1/1) | 0.027 ms | $0.00 | Full (per-clause trace) |
-| LLM-compiled rules | 167/200 (83.5%) | Yes (1/1) | 0.011 ms | $0.00 (1-time compile) | Code-level (needs manual review) |
-| LLM at query time (n=10) | 7/10 (70.0%) | No / unverified | 3825 ms | $0.214 | Partial (cited, unverified math) |
-
-### FY 2025-26 (Finance Act 2025)
-| Implementation | Rupee-Exact Accuracy | 10x Deterministic? | Avg Latency | Cost / 1,000 req | Auditability |
-| :--- | :--- | :--- | :--- | :--- | :--- |
-| Hand-coded rules | 200/200 (100.0%) | Yes (1/1) | 0.190 ms | $0.00 | Full (per-clause trace) |
-| LLM-compiled rules | 114/200 (57.0%) | Yes (1/1) | 0.009 ms | $0.00 (1-time compile) | Code-level (needs manual review) |
-| LLM at query time (n=10) | 7/10 (70.0%) | No / unverified | 3130 ms | $0.128 | Partial (cited, unverified math) |
-
-*Note: `LLM at query time` was evaluated on a stratified sample (n=10) due to Gemini free-tier rate limits; cost per 1,000 requests is extrapolated from measured token usage.*
-
----
-
-## 2. Task 5: Law Change Log (FY 2024-25 → FY 2025-26)
-
-| Implementation | Change Mechanism | Time Taken | What Broke / Silent Failures |
-| :--- | :--- | :--- | :--- |
-| **Hand-coded rules** | Updated `SLABS_NEW_2526` and Sec 87A rebate threshold (₹7L/₹25k → ₹12L/₹60k) in `rules_engine.py` | ~10 min | Zero runtime errors, 200/200 accuracy retained immediately after updating slab config and rebate parameters. |
-| **LLM-compiled rules** | Re-ran `compile_rules_once("2025-26")` on updated rule text | ~2 min (compile) | **Major silent failure:** Accuracy plunged from **83.5% (167/200)** to **57.0% (114/200)** with zero Python exceptions. Missing/misimplemented edge-case logic (such as Sec 87A marginal relief cliff just above ₹12L and surcharge marginal relief) produced silently wrong rupee outputs. |
-| **LLM at query time** | Swapped `RULES_FY_2024_25` text for `RULES_FY_2025_26` | ~1 min | **Silent arithmetic drift:** Accuracy stayed at **70.0% (7/10)** with plausible-sounding clause citations attached to incorrect tax numbers. |
-
----
-
-## 3. Final Design for 100,000 Users (Hybrid Architecture)
-
-| Component | Choice | Justification (Backed by Measurements) |
-| :--- | :--- | :--- |
-| **Plain-language / Hinglish input parser** | **LLM** (`gemini-2.5-flash`, temp=0) | Handles unstructured English, Hinglish, and ambiguous/contradictory descriptions, returning clarifying questions instead of guessing. |
-| **Input validation & schema enforcement** | **Rule** (`Pydantic`) | Guarantees typed, non-negative, bounded inputs before tax calculation. |
-| **Tax calculation engine (both regimes)** | **Rule** (hand-coded, versioned by FY) | **100% rupee-exact**, deterministic, **<0.2 ms**, **$0.00/1k**, and provides full per-clause audit traces. |
-| **Explanation & natural-language summary** | **Hybrid** (deterministic trace → optional LLM phrasing) | Every rupee comes strictly from the rule engine's `ClauseStep` trace; the LLM only formats the final explanation in plain language/Hinglish if requested. |
-
-### Surviving the Next Union Budget
-1. **Versioned rule configs:** Store slabs, rebates, and surcharge thresholds as date-versioned config tables (`fy_2026_27`, `fy_2027_28`) rather than editing core calculation functions.
-2. **Automated regression & boundary suite:** Maintain boundary test cases around every threshold (e.g., 87A cliff ±₹1, surcharge thresholds ±₹10,000) and cross-check 30+ cases against the official Income Tax Department calculator.
-3. **Never ship unreviewed LLM-compiled tax code:** Even if an LLM drafts a Budget diff to save engineering time, every line must pass human review and the full 200-case deterministic test suite before deployment.
+## Quick Start (Reproduce Everything with One Command)
+```bash
+pip install -r requirements.txt
+python run_all.py
+Note: To run live Gemini benchmarks, set GEMINI_API_KEY in your environment and pass --llm to project_a.benchmark_a or project_b.benchmark_b.Repository StructurePathDescriptionproject_a/Tax engine (hand-coded, LLM at query time, LLM-compiled), NL parser, 200-case test suite, 50 NL prompts, and benchmarkproject_b/NYC 311 (2023) profiler, 12-type corruption injector, 3 detector families (rules, stats, LLM), and benchmarkRESULTS_A.mdProject A comparison tables, Task 5 FY 2025–26 change log, and 100k-user architectureRESULTS_B.mdProject B raw data profile, 12-type benchmark table, and 50M-row/day scale designDECISION_MATRIX.mdComponent-by-component rule vs. statistical vs. LLM vs. hybrid decisions tied to measurementsAI_USAGE.mdTools used and concrete examples where AI output was wrong and caughtrun_all.pySingle-command runner for offline Project A and Project B benchmarksKey TakeawaysProject A (Income Tax): Hand-coded rules achieved 200/200 (100.0%) rupee-exact accuracy at <0.2 ms and $0.00/1k requests. LLM-compiled rules silently dropped from 83.5% (FY 2024–25) to 57.0% (FY 2025–26) with zero runtime errors; LLM at query time stayed at 70.0% and ~3.5s latency. Use LLMs only for plain-language/Hinglish parsing and optional phrasing.Project B (Data Quality): Declarative rules and statistical checks caught 9 of 12 corruption types at 0% false-alarm rate and $0/1M rows (tens of thousands to millions of rows/sec). Reserve LLMs strictly for semantic free-text checks (j, k) and verifying regex-flagged PII (l).
+<ElicitationsGroup message="Once you paste and commit it on GitHub:">
+  <Elicitation label="README updated" query="I updated and committed the README on GitHub. What should I double-check before submitting?"/>
+  <Elicitation label="Prep for defence interview" query="Can you help me prepare for the 60-minute Fire AI defence interview?"/>
+</ElicitationsGroup>

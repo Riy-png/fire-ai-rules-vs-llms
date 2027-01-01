@@ -1,0 +1,252 @@
+[
+  {
+    "id": "nl_01",
+    "text": "I earn 12 lakh per year, age 28, live in Delhi, pay 25k monthly rent, HRA is 4 lakh, 80C is 1.5 lakh.",
+    "expected_clarification": false
+  },
+  {
+    "id": "nl_02",
+    "text": "My CTC is 7.75 LPA with zero deductions. I am 32 years old.",
+    "expected_clarification": false
+  },
+  {
+    "id": "nl_03",
+    "text": "I am a 62-year-old senior citizen earning 18 LPA with 50k 80D self insurance and 2 lakh home loan interest.",
+    "expected_clarification": false
+  },
+  {
+    "id": "nl_04",
+    "text": "Meri salary 15 lakh hai, Noida mein rent pe rehta hoon 22000 per month, 80C full hai.",
+    "expected_clarification": false
+  },
+  {
+    "id": "nl_05",
+    "text": "Bhai meri package 9.5 LPA hai, koi investment nahi kiya, kaunsa regime best rahega?",
+    "expected_clarification": false
+  },
+  {
+    "id": "nl_06",
+    "text": "Papa senior citizen hain, unka health insurance 45k bhara hai. Meri income 20 lakh hai.",
+    "expected_clarification": false
+  },
+  {
+    "id": "nl_07",
+    "text": "I live in Mumbai and pay rent. Which tax regime should I pick?",
+    "expected_clarification": true
+  },
+  {
+    "id": "nl_08",
+    "text": "My HRA is 3 lakh and I invest in PPF. Calculate my tax.",
+    "expected_clarification": true
+  },
+  {
+    "id": "nl_09",
+    "text": "Should I claim 80D for my parents?",
+    "expected_clarification": true
+  },
+  {
+    "id": "nl_10",
+    "text": "I earn 12 lakh a month, wait no 12 lakh a year, and I am both living in my own house and paying 30k rent.",
+    "expected_clarification": true
+  },
+  {
+    "id": "nl_11",
+    "text": "My annual salary is 8 lakh but my monthly take-home is 1.2 lakh.",
+    "expected_clarification": true
+  },
+  {
+    "id": "nl_12",
+    "text": "Salary 18 LPA, age 36, 80C \u20b91.5L, NPS \u20b950k.",
+    "expected_clarification": false
+  },
+  {
+    "id": "nl_13",
+    "text": "Meri income 18 lakh saal ki hai, Delhi mein hoon aur 28k rent deta hoon.",
+    "expected_clarification": false
+  },
+  {
+    "id": "nl_14",
+    "text": "Tax batao mere dost ka, uska 22L package tha shayad ya 10L.",
+    "expected_clarification": true
+  },
+  {
+    "id": "nl_15",
+    "text": "Salary 25 LPA, age 39, 80C \u20b91.5L, NPS \u20b950k.",
+    "expected_clarification": false
+  },
+  {
+    "id": "nl_16",
+    "text": "Meri income 12 lakh saal ki hai, Delhi mein hoon aur 31k rent deta hoon.",
+    "expected_clarification": false
+  },
+  {
+    "id": "nl_17",
+    "text": "Tax batao mere dost ka, uska 16L package tha shayad ya 10L.",
+    "expected_clarification": true
+  },
+  {
+    "id": "nl_18",
+    "text": "Salary 6 LPA, age 42, 80C \u20b91.5L, NPS \u20b950k.",
+    "expected_clarification": false
+  },
+  {
+    "id": "nl_19",
+    "text": "Meri income 14 lakh saal ki hai, Delhi mein hoon aur 34k rent deta hoon.",
+    "expected_clarification": false
+  },
+  {
+    "id": "nl_20",
+    "text": "Tax batao mere dost ka, uska 10L package tha shayad ya 10L.",
+    "expected_clarification": true
+  },
+  {
+    "id": "nl_21",
+    "text": "Salary 6 LPA, age 45, 80C \u20b91.5L, NPS \u20b950k.",
+    "expected_clarification": false
+  },
+  {
+    "id": "nl_22",
+    "text": "Meri income 25 lakh saal ki hai, Delhi mein hoon aur 17k rent deta hoon.",
+    "expected_clarification": false
+  },
+  {
+    "id": "nl_23",
+    "text": "Tax batao mere dost ka, uska 16L package tha shayad ya 10L.",
+    "expected_clarification": true
+  },
+  {
+    "id": "nl_24",
+    "text": "Salary 22 LPA, age 48, 80C \u20b91.5L, NPS \u20b950k.",
+    "expected_clarification": false
+  },
+  {
+    "id": "nl_25",
+    "text": "Meri income 30 lakh saal ki hai, Delhi mein hoon aur 20k rent deta hoon.",
+    "expected_clarification": false
+  },
+  {
+    "id": "nl_26",
+    "text": "Tax batao mere dost ka, uska 8L package tha shayad ya 10L.",
+    "expected_clarification": true
+  },
+  {
+    "id": "nl_27",
+    "text": "Salary 6 LPA, age 51, 80C \u20b91.5L, NPS \u20b950k.",
+    "expected_clarification": false
+  },
+  {
+    "id": "nl_28",
+    "text": "Meri income 6 lakh saal ki hai, Delhi mein hoon aur 23k rent deta hoon.",
+    "expected_clarification": false
+  },
+  {
+    "id": "nl_29",
+    "text": "Tax batao mere dost ka, uska 14L package tha shayad ya 10L.",
+    "expected_clarification": true
+  },
+  {
+    "id": "nl_30",
+    "text": "Salary 30 LPA, age 54, 80C \u20b91.5L, NPS \u20b950k.",
+    "expected_clarification": false
+  },
+  {
+    "id": "nl_31",
+    "text": "Meri income 12 lakh saal ki hai, Delhi mein hoon aur 26k rent deta hoon.",
+    "expected_clarification": false
+  },
+  {
+    "id": "nl_32",
+    "text": "Tax batao mere dost ka, uska 16L package tha shayad ya 10L.",
+    "expected_clarification": true
+  },
+  {
+    "id": "nl_33",
+    "text": "Salary 22 LPA, age 57, 80C \u20b91.5L, NPS \u20b950k.",
+    "expected_clarification": false
+  },
+  {
+    "id": "nl_34",
+    "text": "Meri income 30 lakh saal ki hai, Delhi mein hoon aur 29k rent deta hoon.",
+    "expected_clarification": false
+  },
+  {
+    "id": "nl_35",
+    "text": "Tax batao mere dost ka, uska 16L package tha shayad ya 10L.",
+    "expected_clarification": true
+  },
+  {
+    "id": "nl_36",
+    "text": "Salary 22 LPA, age 60, 80C \u20b91.5L, NPS \u20b950k.",
+    "expected_clarification": false
+  },
+  {
+    "id": "nl_37",
+    "text": "Meri income 14 lakh saal ki hai, Delhi mein hoon aur 32k rent deta hoon.",
+    "expected_clarification": false
+  },
+  {
+    "id": "nl_38",
+    "text": "Tax batao mere dost ka, uska 22L package tha shayad ya 10L.",
+    "expected_clarification": true
+  },
+  {
+    "id": "nl_39",
+    "text": "Salary 18 LPA, age 63, 80C \u20b91.5L, NPS \u20b950k.",
+    "expected_clarification": false
+  },
+  {
+    "id": "nl_40",
+    "text": "Meri income 25 lakh saal ki hai, Delhi mein hoon aur 15k rent deta hoon.",
+    "expected_clarification": false
+  },
+  {
+    "id": "nl_41",
+    "text": "Tax batao mere dost ka, uska 30L package tha shayad ya 10L.",
+    "expected_clarification": true
+  },
+  {
+    "id": "nl_42",
+    "text": "Salary 30 LPA, age 26, 80C \u20b91.5L, NPS \u20b950k.",
+    "expected_clarification": false
+  },
+  {
+    "id": "nl_43",
+    "text": "Meri income 52 lakh saal ki hai, Delhi mein hoon aur 18k rent deta hoon.",
+    "expected_clarification": false
+  },
+  {
+    "id": "nl_44",
+    "text": "Tax batao mere dost ka, uska 6L package tha shayad ya 10L.",
+    "expected_clarification": true
+  },
+  {
+    "id": "nl_45",
+    "text": "Salary 16 LPA, age 29, 80C \u20b91.5L, NPS \u20b950k.",
+    "expected_clarification": false
+  },
+  {
+    "id": "nl_46",
+    "text": "Meri income 6 lakh saal ki hai, Delhi mein hoon aur 21k rent deta hoon.",
+    "expected_clarification": false
+  },
+  {
+    "id": "nl_47",
+    "text": "Tax batao mere dost ka, uska 12L package tha shayad ya 10L.",
+    "expected_clarification": true
+  },
+  {
+    "id": "nl_48",
+    "text": "Salary 12 LPA, age 32, 80C \u20b91.5L, NPS \u20b950k.",
+    "expected_clarification": false
+  },
+  {
+    "id": "nl_49",
+    "text": "Meri income 22 lakh saal ki hai, Delhi mein hoon aur 24k rent deta hoon.",
+    "expected_clarification": false
+  },
+  {
+    "id": "nl_50",
+    "text": "Tax batao mere dost ka, uska 10L package tha shayad ya 10L.",
+    "expected_clarification": true
+  }
+]

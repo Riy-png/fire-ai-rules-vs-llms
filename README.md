@@ -1,46 +1,73 @@
-﻿# fire-ai-rules-vs-llms
-# Project A — Income-Tax Engine: Rules vs. LLMs vs. Hybrid
+# Fire AI Take-Home: Rules vs. LLMs
 
-## 1. Benchmark Comparison (FY 2024-25 & FY 2025-26)
-
-### FY 2024-25 (Finance Act 2024)
-| Implementation | Rupee-Exact Accuracy | 10x Deterministic? | Avg Latency | Cost / 1,000 req | Auditability |
-| :--- | :--- | :--- | :--- | :--- | :--- |
-| Hand-coded rules | 200/200 (100.0%) | Yes (1/1) | 0.027 ms | $0.00 | Full (per-clause trace) |
-| LLM-compiled rules | 167/200 (83.5%) | Yes (1/1) | 0.011 ms | $0.00 (1-time compile) | Code-level (needs manual review) |
-| LLM at query time (n=10) | 7/10 (70.0%) | No / unverified | 3825 ms | $0.214 | Partial (cited, unverified math) |
-
-### FY 2025-26 (Finance Act 2025)
-| Implementation | Rupee-Exact Accuracy | 10x Deterministic? | Avg Latency | Cost / 1,000 req | Auditability |
-| :--- | :--- | :--- | :--- | :--- | :--- |
-| Hand-coded rules | 200/200 (100.0%) | Yes (1/1) | 0.190 ms | $0.00 | Full (per-clause trace) |
-| LLM-compiled rules | 114/200 (57.0%) | Yes (1/1) | 0.009 ms | $0.00 (1-time compile) | Code-level (needs manual review) |
-| LLM at query time (n=10) | 7/10 (70.0%) | No / unverified | 3130 ms | $0.128 | Partial (cited, unverified math) |
-
-*Note: `LLM at query time` was evaluated on a stratified sample (n=10) due to Gemini free-tier rate limits; cost per 1,000 requests is extrapolated from measured token usage.*
+> A measurement-backed comparison of deterministic rules, statistical checks, and LLMs across two systems: **Project A (Indian Income-Tax Engine)** and **Project B (NYC 311 Data-Quality Pipeline)**.
 
 ---
 
-## 2. Task 5: Law Change Log (FY 2024-25 → FY 2025-26)
+## Executive Summary
 
-| Implementation | Change Mechanism | Time Taken | What Broke / Silent Failures |
-| :--- | :--- | :--- | :--- |
-| **Hand-coded rules** | Updated `SLABS_NEW_2526` and Sec 87A rebate threshold (₹7L/₹25k → ₹12L/₹60k) in `rules_engine.py` | ~10 min | Zero runtime errors, 200/200 accuracy retained immediately after updating slab config and rebate parameters. |
-| **LLM-compiled rules** | Re-ran `compile_rules_once("2025-26")` on updated rule text | ~2 min (compile) | **Major silent failure:** Accuracy plunged from **83.5% (167/200)** to **57.0% (114/200)** with zero Python exceptions. Missing/misimplemented edge-case logic (such as Sec 87A marginal relief cliff just above ₹12L and surcharge marginal relief) produced silently wrong rupee outputs. |
-| **LLM at query time** | Swapped `RULES_FY_2024_25` text for `RULES_FY_2025_26` | ~1 min | **Silent arithmetic drift:** Accuracy stayed at **70.0% (7/10)** with plausible-sounding clause citations attached to incorrect tax numbers. |
+| Project | Recommended Winner | Measured Accuracy / Detection | Latency / Throughput | Estimated Cost |
+| :--- | :--- | :--- | :--- | :--- |
+| **Project A: Income Tax** | **Hand-coded rules** (LLM only for NL/Hinglish parsing) | **200/200 (100.0%)** rupee-exact | **< 0.2 ms / req** | **$0.00 / 1k req** |
+| **Project B: Data Quality** | **Rules + Stats** (LLM only for semantic free text) | **9 / 12** types at **0% FAR** | **69k – 37M rows/s** | **$0.00 / 1M rows** |
 
 ---
 
-## 3. Final Design for 100,000 Users (Hybrid Architecture)
+## Quick Start (Reproduce Everything with One Command)
 
-| Component | Choice | Justification (Backed by Measurements) |
-| :--- | :--- | :--- |
-| **Plain-language / Hinglish input parser** | **LLM** (`gemini-2.5-flash`, temp=0) | Handles unstructured English, Hinglish, and ambiguous/contradictory descriptions, returning clarifying questions instead of guessing. |
-| **Input validation & schema enforcement** | **Rule** (`Pydantic`) | Guarantees typed, non-negative, bounded inputs before tax calculation. |
-| **Tax calculation engine (both regimes)** | **Rule** (hand-coded, versioned by FY) | **100% rupee-exact**, deterministic, **<0.2 ms**, **$0.00/1k**, and provides full per-clause audit traces. |
-| **Explanation & natural-language summary** | **Hybrid** (deterministic trace → optional LLM phrasing) | Every rupee comes strictly from the rule engine's `ClauseStep` trace; the LLM only formats the final explanation in plain language/Hinglish if requested. |
+```bash
+pip install -r requirements.txt
+python run_all.py
+```
 
-### Surviving the Next Union Budget
-1. **Versioned rule configs:** Store slabs, rebates, and surcharge thresholds as date-versioned config tables (`fy_2026_27`, `fy_2027_28`) rather than editing core calculation functions.
-2. **Automated regression & boundary suite:** Maintain boundary test cases around every threshold (e.g., 87A cliff ±₹1, surcharge thresholds ±₹10,000) and cross-check 30+ cases against the official Income Tax Department calculator.
-3. **Never ship unreviewed LLM-compiled tax code:** Even if an LLM drafts a Budget diff to save engineering time, every line must pass human review and the full 200-case deterministic test suite before deployment.
+*Note: To run live Gemini benchmarks, set `GEMINI_API_KEY` in your environment and pass `--llm` to `project_a.benchmark_a` or `project_b.benchmark_b`.*
+
+---
+
+## Repository Structure
+
+| Path | Description |
+| :--- | :--- |
+| `project_a/` | Tax engine (hand-coded, LLM at query time, LLM-compiled), NL parser, 200-case test suite, 50 NL prompts, and benchmark |
+| `project_b/` | NYC 311 (2023) profiler, 12-type corruption injector, 3 detector families (rules, stats, LLM), and benchmark |
+| `RESULTS_A.md` | Project A full comparison tables, Task 5 FY 2025–26 change log, and 100k-user architecture |
+| `RESULTS_B.md` | Project B raw data profile, 12-type benchmark table, and 50M-row/day scale design |
+| `DECISION_MATRIX.md` | Component-by-component rule vs. statistical vs. LLM vs. hybrid decisions tied to measurements |
+| `AI_USAGE.md` | AI tools used and concrete examples where AI output was wrong and caught |
+| `run_all.py` | Single-command runner for offline Project A and Project B benchmarks |
+
+---
+
+## Project A — Indian Income-Tax Engine (FY 2024–25 & FY 2025–26)
+
+| Implementation | FY 2024–25 Accuracy | FY 2025–26 Accuracy | 10× Deterministic? | Avg Latency | Cost / 1k req | Auditability |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| **Hand-coded rules** | **200/200 (100.0%)** | **200/200 (100.0%)** | Yes (1/1) | **0.027 – 0.190 ms** | **$0.00** | Full (per-clause trace) |
+| **LLM-compiled rules** | 167/200 (83.5%) | **114/200 (57.0%)** | Yes (1/1) | 0.009 – 0.011 ms | $0.00 (1-time compile) | Code-level (needs review) |
+| **LLM at query time (`n=10`)** | 7/10 (70.0%) | 7/10 (70.0%) | No / unverified | 3,130 – 3,825 ms | $0.128 – $0.214 | Partial (unverified math) |
+
+- **Task 5 Law Change (FY 2024–25 → FY 2025–26):** Hand-coded rules updated cleanly in ~10 min (`200/200` retained). LLM-compiled rules silently dropped from **83.5% → 57.0%** with zero runtime exceptions due to missed Sec 87A marginal relief cliff and surcharge edge cases.
+- **100k-User Hybrid Architecture:** Use `gemini-2.5-flash` strictly for plain-language/Hinglish parsing and optional phrasing; Pydantic for schema validation; and versioned deterministic Python rules for all tax math.
+
+---
+
+## Project B — NYC 311 (2023) Data-Quality Pipeline
+
+Profiled on a 10,000-row sample of NYC 311 (2023), tested against **12 injected corruption types (`a`–`l`)** across 3 detector families (**Rules**, **Stats**, **LLM**):
+
+| Family | Corruption Types Covered | Detection / FAR | Throughput | Cost |
+| :--- | :--- | :--- | :--- | :--- |
+| **Rules** | `a`–`i` (schema, types, dates, lat/lon swap, exact/near dupes, null spike, closed-before-created, zip-borough) | **9 / 9 YES (0% FAR)** | 69k – 37M rows/s | **$0 / 1M rows** |
+| **Stats** | `d`, `e`, `g`, `h` (distribution/temporal anomalies) | **4 / 12 YES (0% FAR)** | Fast vectorized | **$0 / 1M rows** |
+| **LLM** | `j`, `k`, `l` (complaint-descriptor mismatch, resolution contradiction, PII in free text) | Semantic review | Sampled | **~$0.19–$0.20 / 8k rows** |
+
+- **Takeaway:** Filter all structural, schema, temporal, and geographic checks with zero-cost deterministic rules and stats first; reserve LLMs strictly for semantic free-text contradictions (`j`, `k`) and verifying regex-flagged PII (`l`).
+
+---
+
+## Documentation Links
+
+- [`RESULTS_A.md`](RESULTS_A.md) — Project A benchmarks, Task 5 change log & 100k-user architecture
+- [`RESULTS_B.md`](RESULTS_B.md) — Project B data profile, 12-type table & 50M-row/day scale design
+- [`DECISION_MATRIX.md`](DECISION_MATRIX.md) — Unified rule vs. stats vs. LLM vs. hybrid matrix
+- [`AI_USAGE.md`](AI_USAGE.md) — AI usage transparency & caught failure examples
